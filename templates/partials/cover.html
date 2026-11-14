@@ -1,4 +1,7 @@
-{# A course cover: the uploaded image, or a coloured gradient with the course emoji. #}
+{% load ui %}
+{# A course cover: the uploaded image, or a piece of circuit board with the course's chip. #}
 <div class="cover theme-{{ course.theme }}">
-  {% if course.cover %}<img src="{{ course.cover.url }}" alt="" loading="lazy">{% else %}<span class="cover-icon">{{ course.icon }}</span>{% endif %}
+  {% if course.cover %}<img src="{{ course.cover.url }}" alt="" loading="lazy">{% else %}<span class="chip"><span class="chip-dot"></span>{{ course.icon|glyph }}</span>{% endif %}
+  <span class="cover-code">{{ course.pk|code }}</span>
+  <span class="cover-led"></span>
 </div>

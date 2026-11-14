@@ -5,9 +5,8 @@
 {% block content %}
 <section class="page-head">
   <div class="container">
-    <span class="eyebrow">{% icon "book" %} Course library</span>
-    <h1 style="margin-top:1rem">Find your next <span class="text-gradient">course</span></h1>
-    <p>Search, filter and start learning. Every course has a full curriculum you can see before buying.</p>
+    <h1>Courses</h1>
+    <p>Every course shows its full curriculum and free preview lessons before you buy.</p>
   </div>
 </section>
 
@@ -37,13 +36,13 @@
       <option value="price_low" {% if filters.sort == "price_low" %}selected{% endif %}>Price: low to high</option>
       <option value="price_high" {% if filters.sort == "price_high" %}selected{% endif %}>Price: high to low</option>
     </select>
-    <button class="btn btn-primary" type="submit">Filter</button>
+    <button class="btn btn-primary" type="submit">Search</button>
   </form>
 
   <div class="chips">
-    <a href="{% url 'courses:catalog' %}" class="chip {% if not filters.category %}active{% endif %}">All</a>
+    <a href="{% url 'courses:catalog' %}" class="chip-link {% if not filters.category %}active{% endif %}">All subjects</a>
     {% for cat in categories %}
-    <a href="?category={{ cat.slug }}" class="chip {% if filters.category == cat.slug %}active{% endif %}">{{ cat.icon }} {{ cat.name }}</a>
+    <a href="?category={{ cat.slug }}" class="chip-link {% if filters.category == cat.slug %}active{% endif %}">{{ cat.icon|glyph }} {{ cat.name }}</a>
     {% endfor %}
   </div>
 
@@ -57,7 +56,7 @@
     {% for course in page.object_list %}{% include "partials/course_card.html" %}{% endfor %}
   </div>
   {% else %}
-  <div class="empty"><div class="emoji">🔍</div><h3>No courses match your search</h3><p class="muted">Try different words or clear the filters.</p></div>
+  <div class="empty">{% icon "search" %}<h3>No courses match these filters</h3><p class="muted">Try other words, or <a class="link" href="{% url 'courses:catalog' %}">clear the filters</a>.</p></div>
   {% endif %}
 
   {% if page.has_other_pages %}

@@ -36,16 +36,120 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(close, 6000);
   });
 
-  // 5. Fade elements in as they scroll into view
-  const revealer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-        revealer.unobserve(entry.target);
+  // 5. Home page circuit board: the power switch (SW1) lights the LEDs.
+  //    It switches itself on once after the page loads, then it's yours to flip.
+  const board = document.getElementById("board");
+  if (board) {
+    const btn = board.querySelector(".power-btn");
+    const setPower = (on) => {
+      board.classList.toggle("powered", on);
+      btn.setAttribute("aria-pressed", on);
+      btn.setAttribute("aria-label", on ? "Switch the board off" : "Switch the board on");
+    };
+    btn.addEventListener("click", () => setPower(!board.classList.contains("powered")));
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => setPower(true), reduced ? 0 : 900);
+  }
+
+  // 5b. Ohm's law lab on the home page.
+  //     Current through the LED: I = (V - 2 V) / R. A red LED burns out above ~30 mA.
+  const lab = document.getElementById("ohm-lab");
+  if (lab) {
+    const $ = (id) => document.getElementById(id);
+    const vIn = $("ohm-v"), rIn = $("ohm-r"), replace = $("ohm-replace");
+    const status = $("ohm-status"), flow = $("ohm-flow"), glow = $("ohm-glow");
+    const lens = lab.querySelector(".lens");
+    let burnt = false;
+
+    const say = (text, kind) => { status.textContent = text; status.className = `lab-status ${kind}`; };
+
+    const update = () => {
+      const V = Number(vIn.value), R = Number(rIn.value);
+      $("ohm-v-out").textContent = $("ohm-v-text").textContent = `${V.toFixed(1)} V`;
+      $("ohm-r-out").textContent = $("ohm-r-text").textContent = `${R} Ω`;
+
+      const mA = V > 2 ? ((V - 2) / R) * 1000 : 0;
+      if (mA > 30 && !burnt) {
+        burnt = true;
+        lab.classList.add("burnt");
+        replace.hidden = false;
+      }
+      const shown = burnt ? 0 : mA;
+      $("ohm-i").textContent = `${shown.toFixed(1)} mA`;
+      glow.style.opacity = Math.min(1, shown / 20);
+      // The LED lens goes from dark red (off) to bright red as the current rises.
+      const k = Math.min(1, shown / 12);
+      lens.style.fill = shown > 0 ? `rgb(${Math.round(90 + 165 * k)}, ${Math.round(40 + 60 * k)}, ${Math.round(36 + 50 * k)})` : "";
+      flow.style.opacity = shown > 0 ? 1 : 0;
+      flow.style.animationDuration = shown > 0 ? `${Math.max(0.25, 8 / shown)}s` : "0s";
+
+      if (burnt) say("Too much current! Above 30 mA the LED burned out. Raise the resistance, then replace the LED.", "bad");
+      else if (mA === 0) say("Below 2 V the LED can't turn on, so no current flows.", "");
+      else if (mA < 5) say("A small current. The LED glows dimly.", "ok");
+      else if (mA <= 20) say("Safe. The LED glows brightly, within its 20 mA rating.", "ok");
+      else say("Over the LED's 20 mA rating. Very bright, but it won't last long.", "warn");
+    };
+
+    vIn.addEventListener("input", update);
+    rIn.addEventListener("input", update);
+    replace.addEventListener("click", () => {
+      burnt = false;
+      lab.classList.remove("burnt");
+      replace.hidden = true;
+      update();
+      if (burnt) {
+        const mA = ((Number(vIn.value) - 2) / Number(rIn.value)) * 1000;
+        say(`The new LED burned out too: ${mA.toFixed(0)} mA is still over 30 mA. Raise the resistance first.`, "bad");
       }
     });
-  }, { threshold: 0.12 });
-  document.querySelectorAll(".reveal").forEach((el) => revealer.observe(el));
+    update();
+  }
+
+  // 5c. "How it works": click the switch to close the circuit and light the lamp.
+  const schematic = document.getElementById("schematic");
+  if (schematic) {
+    const sw = schematic.querySelector(".sw-toggle");
+    const hint = schematic.querySelector(".sw-hint");
+    const setClosed = (on) => {
+      schematic.classList.toggle("closed", on);
+      sw.setAttribute("aria-pressed", on);
+      sw.setAttribute("aria-label", on ? "Open the switch" : "Close the switch");
+      hint.textContent = on ? "Circuit closed. The lamp is lit. Click again to open it." : "Click the switch to close the circuit.";
+    };
+    sw.addEventListener("click", () => setClosed(!schematic.classList.contains("closed")));
+  }
+
+  // 5d. Logic gates on forms: each input LED lights when its field is valid.
+  const checks = {
+    email: (el) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim()),
+    filled: (el) => el.value.length > 0,
+    match: (el, other) => el.value.length >= 8 && other && el.value === other.value,
+    bkash: (el) => /^01[3-9]\d{8}$/.test(el.value.replace(/[\s-]/g, "").replace(/^\+?88/, "")),
+    trx: (el) => /^[A-Za-z0-9]{8,12}$/.test(el.value.trim()),
+  };
+  document.querySelectorAll(".gate").forEach((gate) => {
+    const a = document.querySelector(gate.dataset.a);
+    const b = document.querySelector(gate.dataset.b);
+    const bMatch = gate.dataset.bMatch ? document.querySelector(gate.dataset.bMatch) : null;
+    const text = gate.querySelector(".gate-text");
+    if (!a || !b) return;
+    const update = () => {
+      const aOn = checks[gate.dataset.aCheck](a);
+      const bOn = checks[gate.dataset.bCheck](b, bMatch);
+      gate.querySelector(".in-a").classList.toggle("a-on", aOn);
+      gate.querySelector(".in-b").classList.toggle("b-on", bOn);
+      gate.classList.toggle("ready", aOn && bOn);
+      text.textContent = aOn && bOn ? gate.dataset.ready : gate.dataset.wait;
+    };
+    [a, b, bMatch].forEach((el) => el && el.addEventListener("input", update));
+    update();
+  });
+
+  // 5e. 404 page: close the open circuit.
+  document.getElementById("fix-circuit")?.addEventListener("click", (e) => {
+    const fixed = document.getElementById("open-circuit").classList.toggle("fixed");
+    e.currentTarget.textContent = fixed ? "Open the circuit" : "Close the circuit";
+  });
 
   // 6. "Copy" buttons, e.g. the bKash number on checkout
   document.querySelectorAll("[data-copy]").forEach((btn) => {

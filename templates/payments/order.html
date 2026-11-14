@@ -11,7 +11,7 @@
       <p class="soft">Thanks! We received your payment details for <strong>{{ order.course.title }}</strong>. We'll verify it with bKash and unlock your course, usually within a few hours.</p>
     {% elif order.status == "approved" %}
       <span class="status-icon status-approved">{% icon "check-circle" %}</span>
-      <h1 style="font-size:1.9rem">You're in! 🎉</h1>
+      <h1 style="font-size:1.9rem">Payment approved</h1>
       <p class="soft">Your payment was approved. <strong>{{ order.course.title }}</strong> is unlocked.</p>
       <a href="{% url 'courses:learn' order.course.slug %}" class="btn btn-primary btn-lg">{% icon "play" %} Start learning</a>
     {% else %}

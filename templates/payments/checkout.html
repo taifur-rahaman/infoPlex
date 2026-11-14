@@ -10,7 +10,7 @@
 
 <div class="container checkout-grid">
   <div class="card">
-    <h2 style="font-size:1.35rem;display:flex;align-items:center;gap:.6rem"><span class="pay-chip" style="font-size:.95rem">bKash</span> Pay with bKash</h2>
+    <h2 style="font-size:1.4rem;display:flex;align-items:center;gap:.6rem">Pay with <span class="pay-chip" style="font-size:1rem">bKash</span></h2>
     <ol class="bkash-steps">
       <li><span>Open your <strong>bKash app</strong> (or dial *247#) and choose <strong>"Send Money"</strong>.</span></li>
       <li>
@@ -28,7 +28,8 @@
         {% include "partials/field.html" with field=form.bkash_number %}
         {% include "partials/field.html" with field=form.trx_id %}
       </div>
-      <button class="btn btn-bkash btn-lg btn-block">{% icon "check-circle" %} I've paid, submit for review</button>
+      {% include "partials/gate.html" with a_label="bKash number" a_field="#id_bkash_number" a_check="bkash" b_label="TrxID" b_field="#id_trx_id" b_check="trx" wait="Enter the 11-digit number you paid from and the 8–12 character TrxID." ready="Both look right. Submit them for review." %}
+      <button class="btn btn-bkash btn-lg btn-block">Submit payment for review</button>
       <p class="muted center" style="font-size:.85rem;margin:0">{% icon "shield" %} We check every payment by hand. Your course unlocks as soon as it's approved.</p>
     </form>
   </div>

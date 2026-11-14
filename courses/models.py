@@ -15,7 +15,7 @@ from django.utils.text import slugify
 class Category(models.Model):
     name = models.CharField(max_length=80)
     slug = models.SlugField(unique=True, blank=True)
-    icon = models.CharField(max_length=8, default="📘", help_text="An emoji shown on the category card.")
+    icon = models.CharField(max_length=20, default="chip", help_text="A circuit symbol name (resistor, capacitor, diode, led, inductor, transistor, chip, wave, ac, opamp, battery, switch, lamp, motor, ground, antenna, bolt, code, sigma, atom, shield-lock) or an emoji.")
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -39,11 +39,11 @@ class Course(models.Model):
 
     class Theme(models.TextChoices):
         # The colour of the course's cover when there is no cover image.
-        VIOLET = "violet", "Violet"
-        BLUE = "blue", "Blue"
-        TEAL = "teal", "Teal"
-        AMBER = "amber", "Amber"
-        ROSE = "rose", "Rose"
+        VIOLET = "violet", "Electric cyan"
+        BLUE = "blue", "Signal blue"
+        TEAL = "teal", "PCB green"
+        AMBER = "amber", "Copper"
+        ROSE = "rose", "Warning red"
 
     title = models.CharField(max_length=160)
     slug = models.SlugField(unique=True, blank=True)
@@ -57,7 +57,7 @@ class Course(models.Model):
     old_price = models.PositiveIntegerField(null=True, blank=True, help_text="Optional crossed-out price.")
     cover = models.ImageField(upload_to="covers/", blank=True)
     theme = models.CharField(max_length=10, choices=Theme.choices, default=Theme.VIOLET)
-    icon = models.CharField(max_length=8, default="⚡", help_text="Emoji shown on the cover when there is no image.")
+    icon = models.CharField(max_length=20, default="chip", help_text="Symbol on the cover when there is no image: resistor, capacitor, diode, led, inductor, transistor, chip, wave, ac, opamp, battery, switch, lamp, motor, ground, antenna, bolt, code, sigma, atom, shield-lock (or an emoji).")
     instructor_name = models.CharField(max_length=120, blank=True)
     instructor_bio = models.TextField(blank=True)
     preview_video_id = models.CharField(max_length=64, blank=True, help_text="YouTube video ID for the free trailer.")
@@ -187,7 +187,12 @@ class Enrollment(models.Model):
         return round(100 * self.completed_count() / total) if total else 0
 
     def resume_lesson(self):
-        return self.last_lesson or self.course.first_lesson()
+        """The lesson to continue with: the last one opened, else the first unfinished one."""
+        if self.last_lesson:
+            return self.last_lesson
+        done = LessonProgress.objects.filter(user=self.user).values("lesson_id")
+        lessons = self.course.lessons().order_by("module__order", "module_id", "order", "id")
+        return lessons.exclude(pk__in=done).first() or lessons.first()
 
 
 class LessonProgress(models.Model):

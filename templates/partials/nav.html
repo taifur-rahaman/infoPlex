@@ -1,7 +1,7 @@
 {% load ui %}
 <header class="nav">
   <div class="container nav-inner">
-    <a href="{% url 'core:home' %}" class="logo"><span class="logo-mark">I</span>{{ SITE_NAME }}</a>
+    {% include "partials/logo.html" %}
 
     <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">{% icon "menu" %}</button>
 

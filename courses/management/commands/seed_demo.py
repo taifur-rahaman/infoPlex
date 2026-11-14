@@ -14,13 +14,13 @@ from courses.models import Category, Course, Lesson, Module
 from quizzes.models import Choice, Question, Quiz
 
 CATEGORIES = [
-    ("Electrical", "⚡"), ("Programming", "💻"), ("Electronics", "🔌"),
-    ("Mathematics", "📐"), ("Physics", "🧪"),
+    ("Electrical", "resistor"), ("Programming", "code"), ("Electronics", "chip"),
+    ("Mathematics", "sigma"), ("Physics", "atom"),
 ]
 
 COURSES = [
     {
-        "title": "Electrical Circuits from Zero", "category": "Electrical", "icon": "⚡", "theme": "violet",
+        "title": "Electrical Circuits from Zero", "category": "Electrical", "icon": "resistor", "theme": "violet",
         "price": 1200, "old_price": 2000, "level": "beginner", "featured": True,
         "subtitle": "Voltage, current, resistance and Ohm's law, explained so it finally clicks.",
         "outcomes": "Understand voltage, current and resistance\nSolve circuits with Ohm's law\nAnalyse series and parallel circuits\nUse Kirchhoff's laws with confidence",
@@ -37,7 +37,7 @@ COURSES = [
         ]),
     },
     {
-        "title": "Python Programming for Beginners", "category": "Programming", "icon": "🐍", "theme": "blue",
+        "title": "Python Programming for Beginners", "category": "Programming", "icon": "code", "theme": "blue",
         "price": 1500, "old_price": None, "level": "beginner", "featured": True,
         "subtitle": "Write real programs in Python, starting from your very first line of code.",
         "outcomes": "Write and run Python programs\nUse variables, loops and functions\nWork with lists and dictionaries\nBuild small projects on your own",
@@ -53,7 +53,7 @@ COURSES = [
         ]),
     },
     {
-        "title": "Digital Electronics Essentials", "category": "Electronics", "icon": "🔌", "theme": "teal",
+        "title": "Digital Electronics Essentials", "category": "Electronics", "icon": "chip", "theme": "teal",
         "price": 1800, "old_price": 2500, "level": "intermediate", "featured": True,
         "subtitle": "Logic gates, Boolean algebra and the building blocks of every computer.",
         "outcomes": "Work with binary and hexadecimal\nUse all the basic logic gates\nSimplify circuits with Boolean algebra\nDesign simple combinational circuits",
@@ -65,7 +65,7 @@ COURSES = [
         "quiz": None,
     },
     {
-        "title": "SSC Physics: Complete Course", "category": "Physics", "icon": "🧪", "theme": "amber",
+        "title": "SSC Physics: Complete Course", "category": "Physics", "icon": "atom", "theme": "amber",
         "price": 0, "old_price": None, "level": "beginner", "featured": True,
         "subtitle": "Every chapter of SSC physics, with clear explanations and solved problems.",
         "outcomes": "Understand every SSC physics chapter\nSolve board-exam style problems\nBuild a strong base for HSC",
@@ -77,7 +77,7 @@ COURSES = [
         "quiz": None,
     },
     {
-        "title": "Mathematics for Engineers", "category": "Mathematics", "icon": "📐", "theme": "rose",
+        "title": "Mathematics for Engineers", "category": "Mathematics", "icon": "sigma", "theme": "rose",
         "price": 2200, "old_price": None, "level": "advanced", "featured": False,
         "subtitle": "Calculus, linear algebra and complex numbers for CSE & EEE students.",
         "outcomes": "Differentiate and integrate with confidence\nWork with matrices and vectors\nUse complex numbers in AC circuits",
@@ -89,7 +89,7 @@ COURSES = [
         "quiz": None,
     },
     {
-        "title": "Arduino & Microcontrollers", "category": "Electronics", "icon": "🤖", "theme": "violet",
+        "title": "Arduino & Microcontrollers", "category": "Electronics", "icon": "transistor", "theme": "teal",
         "price": 2500, "old_price": 3500, "level": "intermediate", "featured": True,
         "subtitle": "Build real projects: blink LEDs, read sensors and control motors.",
         "outcomes": "Program an Arduino board\nRead sensors and control outputs\nBuild three complete projects",

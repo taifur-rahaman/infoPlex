@@ -1,3 +1,5 @@
+import math
+
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -49,4 +51,27 @@ def result(request, pk):
         })
     return render(request, "quizzes/result.html", {
         "attempt": attempt, "quiz": quiz, "course": quiz.module.course, "review": review,
+        "gauge": _gauge(attempt.score, quiz.pass_percent),
     })
+
+
+def _point(percent, radius, cx=120, cy=120):
+    """Where `percent` (0–100) sits on a half-circle meter face."""
+    angle = math.radians(180 - 1.8 * percent)
+    return round(cx + radius * math.cos(angle), 1), round(cy - radius * math.sin(angle), 1)
+
+
+def _gauge(score, pass_percent):
+    """Numbers for the analog meter on the result page."""
+    ticks = []
+    for value in range(0, 101, 10):
+        x1, y1 = _point(value, 92)
+        x2, y2 = _point(value, 80 if value % 50 == 0 else 85)
+        ticks.append((x1, y1, x2, y2))
+    px, py = _point(pass_percent, 98)
+    return {
+        "ticks": ticks,
+        "pass_x": px, "pass_y": py,
+        "large": 1 if pass_percent > 100 else 0,
+        "angle": round(-90 + 1.8 * score, 1),
+    }

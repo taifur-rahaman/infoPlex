@@ -16,18 +16,18 @@
   <div class="price price-free">Free</div>
   {% if user.is_authenticated %}
   <form method="post" action="{% url 'courses:enroll_free' course.slug %}" style="margin-top:1rem">{% csrf_token %}
-    <button class="btn btn-primary btn-lg btn-block">{% icon "zap" %} Enroll for free</button>
+    <button class="btn btn-primary btn-lg btn-block">Enroll for free</button>
   </form>
   {% else %}
   <a href="{% url 'accounts:signup' %}?next={{ request.path|urlencode }}" class="btn btn-primary btn-lg btn-block" style="margin-top:1rem">Sign up to enroll free</a>
   {% endif %}
 {% else %}
-  <div class="price">{{ course.price|taka }}{% if course.old_price and course.old_price > course.price %}<del>{{ course.old_price|taka }}</del> <span class="badge badge-danger">-{{ course.discount_percent }}%</span>{% endif %}</div>
-  <a href="{% url 'payments:checkout' course.slug %}" class="btn btn-primary btn-lg btn-block" style="margin-top:1rem">{% icon "zap" %} Buy now</a>
-  <p class="muted center" style="font-size:.82rem;margin:.75rem 0 0">Pay securely with <span class="pay-chip">bKash</span></p>
+  <div class="price">{{ course.price|taka }}{% if course.old_price and course.old_price > course.price %}<del>{{ course.old_price|taka }}</del>{% endif %}</div>{% if course.discount_percent %}<span class="discount">{{ course.discount_percent }}% off</span>{% endif %}
+  <a href="{% url 'payments:checkout' course.slug %}" class="btn btn-primary btn-lg btn-block" style="margin-top:1rem">Buy now</a>
+  <p class="muted center" style="font-size:.92rem;margin:.75rem 0 0">Pay with <span class="pay-chip">bKash</span></p>
 {% endif %}
 <ul>
-  <li>{% icon "play-circle" %} {{ lesson_count }} video lesson{{ lesson_count|pluralize }}{% if course.total_minutes %} · {{ course.total_minutes|duration }}{% endif %}</li>
+  <li>{% icon "play-circle" %} {{ lesson_count }} video lesson{{ lesson_count|pluralize }}{% if course.total_minutes %}, {{ course.total_minutes|duration }}{% endif %}</li>
   <li>{% icon "trophy" %} Module quizzes</li>
   <li>{% icon "rotate" %} Lifetime access</li>
   <li>{% icon "smartphone" %} Watch on phone or laptop</li>

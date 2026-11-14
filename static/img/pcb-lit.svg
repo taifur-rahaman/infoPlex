@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" fill="none" stroke="#f0cd7c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- copper traces (tile repeats seamlessly: lines leave/enter at matching edges) -->
+  <path d="M0 40h50l20 20h60l20-20h90"/>
+  <path d="M0 120h30l25 25h45"/>
+  <path d="M140 145h40l20-25h40"/>
+  <path d="M40 0v18M40 18l10 10"/>
+  <path d="M200 0v30l-15 15v25"/>
+  <path d="M200 240v-40l-20-20h-35"/>
+  <path d="M40 240v-50l20-20h20"/>
+  <path d="M100 145v35l15 15h25v45"/>
+  <path d="M140 0v20"/>
+  <path d="M100 60v-30l10-10h30"/>
+  <path d="M0 210h20l10-10"/>
+  <path d="M240 210h-20l-10-10h-25"/>
+  <!-- vias & pads -->
+  <g fill="#f0cd7c" stroke="#f0cd7c" stroke-width="2">
+    <circle cx="50" cy="28" r="3.5"/><circle cx="185" cy="70" r="3.5"/><circle cx="100" cy="145" r="3.5"/>
+    <circle cx="145" cy="180" r="3.5"/><circle cx="80" cy="170" r="3.5"/><circle cx="30" cy="200" r="3.5"/>
+    <circle cx="185" cy="200" r="3.5"/><circle cx="140" cy="20" r="3.5"/><circle cx="140" cy="145" r="3.5"/>
+  </g>
+  <g stroke="#f0cd7c" stroke-width="2">
+    <rect x="96" y="77" width="44" height="26" rx="2"/>
+    <path d="M102 77v-5M110 77v-5M118 77v-5M126 77v-5M134 77v-5M102 103v5M110 103v5M118 103v5M126 103v5M134 103v5"/>
+  </g>
+</svg>

@@ -1,7 +1,9 @@
 """
 Template helpers. Load them in a template with {% load ui %}, then:
 
-    {% icon "play" %}            -> an SVG icon
+    {% icon "play" %}            -> an SVG icon (also schematic symbols: "resistor", "diode"…)
+    {{ course.icon|glyph }}      -> the course's symbol (or emoji)
+    {{ course.pk|code }}         -> U07  (circuit-board style label)
     {{ course.price|taka }}      -> ৳1,500   (or "Free")
     {{ minutes|duration }}       -> 1h 35m
 """
@@ -53,6 +55,32 @@ ICONS = {
     "rotate": '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
 }
 
+# Electrical schematic symbols — used for categories and course covers.
+SYMBOLS = {
+    "resistor": '<path d="M1 12h4l1.5-4 2.5 8 2.5-8 2.5 8 2.5-8 1.5 4h5"/>',
+    "capacitor": '<path d="M1 12h9M14 12h9M10 5v14M14 5v14"/>',
+    "battery": '<path d="M1 12h8M15 12h8M9 6v12M12 9v6M15 6v12"/><path d="M18 4h3M19.5 2.5v3" stroke-width="1.5"/>',
+    "diode": '<path d="M1 12h7M16 12h7M16 6v12"/><path d="M8 6v12l8-6z"/>',
+    "led": '<path d="M1 14h6M15 14h8M15 8v12"/><path d="M7 8v12l8-6z"/><path d="m14 5 3-3M17.5 6.5l3-3M17 2h0M15 2h2v2M18.5 3.5h2v2"/>',
+    "inductor": '<path d="M1 14h3c0-5 4-5 4 0 0-5 4-5 4 0 0-5 4-5 4 0 0-5 4-5 4 0h4"/>',
+    "ground": '<path d="M12 2v10M4 12h16M7.5 16h9M10.5 20h3"/>',
+    "transistor": '<circle cx="13" cy="12" r="9"/><path d="M2 12h7M9 7v10M9 10l6-4.5V2M9 14l6 4.5V22"/><path d="m13 18.6 2 .2-.3-2"/>',
+    "chip": '<rect x="6" y="4" width="12" height="16" rx="1.5"/><path d="M2 8h4M2 12h4M2 16h4M18 8h4M18 12h4M18 16h4M10 4a2 2 0 0 0 4 0"/>',
+    "wave": '<path d="M1 12c2.2-7.5 5.8-7.5 8 0s5.8 7.5 8 0 3.5-5.5 6-5"/>',
+    "ac": '<circle cx="12" cy="12" r="9"/><path d="M6.5 12c1.4-3.5 4.1-3.5 5.5 0s4.1 3.5 5.5 0"/>',
+    "opamp": '<path d="M5 3v18l16-9z"/><path d="M1 8h4M1 16h4M21 12h2M7.5 8h3M9 6.5v3M7.5 16h3"/>',
+    "switch": '<path d="M1 15h5M18 15h5M7 14.5 16.5 8"/><circle cx="6.5" cy="15" r="1.3"/><circle cx="17.5" cy="15" r="1.3"/>',
+    "lamp": '<circle cx="12" cy="12" r="7"/><path d="m7 7 10 10M17 7 7 17M1 12h4M19 12h4"/>',
+    "motor": '<circle cx="12" cy="12" r="8"/><path d="M8.5 15.5v-7l3.5 4.5 3.5-4.5v7M1 12h3M20 12h3"/>',
+    "code": '<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
+    "sigma": '<path d="M18 5H6l6.5 7L6 19h12"/>',
+    "atom": '<circle cx="12" cy="12" r="1.6"/><ellipse cx="12" cy="12" rx="10" ry="3.8"/><ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(120 12 12)"/>',
+    "antenna": '<path d="M12 10v12M8 22h8M12 10 7 3M12 10l5-7M7 3h10"/><path d="M4.5 8.5a8 8 0 0 1 0-7M19.5 8.5a8 8 0 0 0 0-7"/>',
+    "bolt": '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+    "shield-lock": '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10 11V9.5a2 2 0 0 1 4 0V11"/>',
+}
+ICONS.update(SYMBOLS)
+
 
 @register.simple_tag
 def icon(name, extra_class=""):
@@ -83,3 +111,35 @@ def duration(minutes):
     if hours and mins:
         return f"{hours}h {mins}m"
     return f"{hours}h" if hours else f"{mins}m"
+
+
+@register.filter
+def glyph(value):
+    """A course/category icon: a schematic symbol if it's a known name, else the text (e.g. an emoji)."""
+    value = (value or "").strip()
+    if value in SYMBOLS:
+        return icon(value, "glyph")
+    return value
+
+
+@register.filter
+def code(value, prefix="U"):
+    """A circuit-board style designator, e.g. 7 -> U07."""
+    try:
+        return f"{prefix}{int(value):02d}"
+    except (TypeError, ValueError):
+        return prefix
+
+
+# Reference letters used on real circuit boards: R for resistors, U for chips…
+DESIGNATOR_LETTERS = {
+    "resistor": "R", "capacitor": "C", "diode": "D", "led": "D", "inductor": "L",
+    "transistor": "Q", "chip": "U", "opamp": "U", "battery": "BT", "switch": "SW",
+    "lamp": "LP", "motor": "M", "antenna": "ANT", "ac": "V", "ground": "GND",
+}
+
+
+@register.filter
+def designator(icon_name, number):
+    """{{ category.icon|designator:forloop.counter }} -> R1, U2, X3…"""
+    return f"{DESIGNATOR_LETTERS.get((icon_name or '').strip(), 'U')}{number}"

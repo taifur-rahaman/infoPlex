@@ -1,21 +1,19 @@
 {% load ui %}
-<a href="{{ course.get_absolute_url }}" class="card card-hover course-card reveal">
-  <div class="cover theme-{{ course.theme }}">
-    {% if course.cover %}<img src="{{ course.cover.url }}" alt="" loading="lazy">{% else %}<span class="cover-icon">{{ course.icon }}</span>{% endif %}
-    {% if course.category %}<span class="badge badge-glass">{{ course.category.name }}</span>{% endif %}
-    {% if course.discount_percent %}<span class="badge badge-sale">-{{ course.discount_percent }}%</span>{% endif %}
-  </div>
+<a href="{{ course.get_absolute_url }}" class="card card-hover course-card">
+  {% include "partials/cover.html" %}
   <div class="course-body">
+    {% if course.category %}<div class="cat">{{ course.category.name }}</div>{% endif %}
     <h3>{{ course.title }}</h3>
     <p>{{ course.subtitle }}</p>
-    <div class="course-meta">
+    <div class="specs">
       <span>{% icon "target" %} {{ course.get_level_display }}</span>
       {% if course.lesson_count %}<span>{% icon "play-circle" %} {{ course.lesson_count }} lessons</span>{% endif %}
       {% if course.total_minutes %}<span>{% icon "clock" %} {{ course.total_minutes|duration }}</span>{% endif %}
     </div>
-    <div class="course-foot">
-      <span class="price {% if course.is_free %}price-free{% endif %}">{{ course.price|taka }}{% if course.old_price and course.old_price > course.price %}<del>{{ course.old_price|taka }}</del>{% endif %}</span>
-      <span class="go-arrow">{% icon "arrow-right" %}</span>
-    </div>
   </div>
+  <div class="course-foot">
+    <span class="price {% if course.is_free %}price-free{% endif %}">{{ course.price|taka }}{% if course.old_price and course.old_price > course.price %}<del>{{ course.old_price|taka }}</del>{% endif %}</span>
+    {% if course.discount_percent %}<span class="discount">{{ course.discount_percent }}% off</span>{% endif %}
+  </div>
+  <div class="fingers" aria-hidden="true"></div>
 </a>

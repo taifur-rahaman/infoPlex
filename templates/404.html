@@ -2,9 +2,17 @@
 {% block title %}Page not found · {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <section class="container error-page">
-  <div class="big text-gradient">404</div>
-  <h2>This page wandered off</h2>
-  <p class="muted">The page you're looking for doesn't exist or has moved.</p>
-  <a href="{% url 'core:home' %}" class="btn btn-primary">Back to home</a>
+  <svg class="open-circuit" id="open-circuit" viewBox="0 0 440 150" aria-hidden="true">
+    <path class="w" d="M40 40V110M40 40H150M290 40H340M40 110H400V40H380"/>
+    <path class="w" d="M20 60H60M28 72H52M20 84H60M28 96H52" style="stroke:var(--gold)"/>
+    <path class="bridge" d="M156 40H284"/><circle class="end" cx="156" cy="40" r="6"/><circle class="end" cx="284" cy="40" r="6"/><circle class="lamp-glow" cx="360" cy="40" r="22"/>
+    <circle class="lamp" cx="360" cy="40" r="20"/><path class="lamp" d="m346 26 28 28M374 26l-28 28"/>
+    <text class="t" x="196" y="28">404</text>
+  </svg>
+  <h1 style="font-size:clamp(2rem,5vw,3.2rem)">This page isn't connected</h1>
+  <p class="soft" style="max-width:34rem">The link is broken, or the page has moved. Nothing lights up at the other end.</p>
+  <button type="button" class="btn fix-btn" id="fix-circuit">Close the circuit</button>
+  <a href="{% url 'core:home' %}" class="btn btn-primary">Go to the home page</a>
+  <a href="{% url 'courses:catalog' %}" class="btn btn-ghost">Browse courses</a>
 </section>
 {% endblock %}

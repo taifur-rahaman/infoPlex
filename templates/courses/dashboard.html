@@ -6,30 +6,32 @@
 <div class="container">
   <div class="dash-head">
     <div>
-      <span class="muted">Welcome back,</span>
-      <h1 style="font-size:clamp(2rem,4vw,2.8rem);margin:0">{{ user.display_name }} 👋</h1>
+      <span class="muted">My learning</span>
+      <h1>Welcome back, {{ user.display_name }}</h1>
     </div>
-    <a href="{% url 'courses:catalog' %}" class="btn">{% icon "search" %} Browse courses</a>
+    <a href="{% url 'courses:catalog' %}" class="btn">Browse courses</a>
   </div>
 
   <div class="stat-row">
-    <div class="card stat reveal"><span class="icon-wrap">{% icon "book" %}</span><strong>{{ enrollments|length }}</strong><span>Enrolled courses</span></div>
-    <div class="card stat reveal reveal-delay-1"><span class="icon-wrap">{% icon "play-circle" %}</span><strong>{{ lessons_done }}</strong><span>Lessons finished</span></div>
-    <div class="card stat reveal reveal-delay-2"><span class="icon-wrap">{% icon "award" %}</span><strong>{{ completed_count }}</strong><span>Courses completed</span></div>
-    <div class="card stat reveal reveal-delay-3"><span class="icon-wrap">{% icon "trophy" %}</span><strong>{{ attempts|length }}</strong><span>Recent quiz attempts</span></div>
+    <div class="card stat"><div class="stat-top"><span>Courses enrolled</span>{% icon "book" %}</div><span class="lcd">{{ enrollments|length }}</span></div>
+    <div class="card stat"><div class="stat-top"><span>Lessons finished</span>{% icon "play-circle" %}</div><span class="lcd">{{ lessons_done }}</span></div>
+    <div class="card stat"><div class="stat-top"><span>Courses completed</span>{% icon "award" %}</div><span class="lcd">{{ completed_count }}</span></div>
+    <div class="card stat"><div class="stat-top"><span>Quizzes taken</span>{% icon "trophy" %}</div><span class="lcd">{{ attempts|length }}</span></div>
   </div>
 
   {% if continue_enrollment %}
   {% with course=continue_enrollment.course %}
-  <div class="card card-glow continue-card reveal">
+  <div class="card card-glow continue-card">
     {% include "partials/cover.html" %}
     <div>
-      <span class="badge badge-violet">Continue where you left off</span>
+      <span class="badge badge-gold">Continue where you left off</span>
       <h2 style="margin:.75rem 0 .4rem">{{ course.title }}</h2>
       {% with lesson=continue_enrollment.resume_lesson %}{% if lesson %}<p class="muted">Next up: {{ lesson.title }}</p>{% endif %}{% endwith %}
-      <div class="progress" style="max-width:420px"><span style="width:{{ continue_enrollment.progress_percent }}%"></span></div>
-      <p class="muted" style="font-size:.85rem;margin:.4rem 0 1.25rem">{{ continue_enrollment.progress_percent }}% complete</p>
-      <a href="{% url 'courses:learn' course.slug %}" class="btn btn-primary">{% icon "play" %} Resume</a>
+      <div class="battery" role="img" aria-label="{{ continue_enrollment.progress_percent }}% complete">
+        <div class="battery-cell"><span style="width:{{ continue_enrollment.progress_percent }}%"></span></div>
+        <div><strong>{{ continue_enrollment.progress_percent }}%</strong><small>of this course done</small></div>
+      </div>
+      <a href="{% url 'courses:learn' course.slug %}" class="btn btn-primary">{% icon "play" %} Resume lesson</a>
     </div>
   </div>
   {% endwith %}
@@ -37,34 +39,34 @@
 
   <div class="dash-grid">
     <section>
-      <h2 style="font-size:1.4rem">My courses</h2>
+      <h2>My courses</h2>
       {% if enrollments %}
       <div class="list">
         {% for enrollment in enrollments %}{% with course=enrollment.course pct=enrollment.progress_percent %}
-        <div class="card my-course reveal">
+        <div class="card my-course">
           {% include "partials/cover.html" %}
           <div>
             <h3><a href="{{ course.get_absolute_url }}">{{ course.title }}</a></h3>
             <div class="progress"><span style="width:{{ pct }}%"></span></div>
-            <div class="row"><span>{{ enrollment.completed_count }} / {{ course.lessons.count }} lessons</span><span>{% if pct == 100 %}✅ Completed{% else %}{{ pct }}%{% endif %}</span></div>
+            <div class="row"><span>{{ enrollment.completed_count }} of {{ course.lessons.count }} lessons</span><span>{% if pct == 100 %}Completed{% else %}{{ pct }}%{% endif %}</span></div>
           </div>
-          <a href="{% url 'courses:learn' course.slug %}" class="btn btn-sm">{% if pct == 100 %}Review{% elif pct %}Continue{% else %}Start{% endif %} {% icon "arrow-right" %}</a>
+          <a href="{% url 'courses:learn' course.slug %}" class="btn btn-sm">{% if pct == 100 %}Review{% elif pct %}Continue{% else %}Start{% endif %}</a>
         </div>
         {% endwith %}{% endfor %}
       </div>
       {% else %}
-      <div class="empty"><div class="emoji">📚</div><h3>No courses yet</h3><p class="muted">Pick your first course and start learning today.</p><a href="{% url 'courses:catalog' %}" class="btn btn-primary">Explore courses</a></div>
+      <div class="empty">{% icon "book" %}<h3>You haven't enrolled in a course yet</h3><p class="muted">Free courses unlock straight away. Paid courses unlock once we've checked your bKash payment.</p><a href="{% url 'courses:catalog' %}" class="btn btn-primary">Browse courses</a></div>
       {% endif %}
     </section>
 
     <aside class="stack">
       <div class="card">
-        <h3 style="display:flex;gap:.5rem;align-items:center">{% icon "receipt" %} Payments</h3>
+        <h3 class="panel-title">{% icon "receipt" %} Payments</h3>
         {% if orders %}
         <div class="mini-list">
           {% for order in orders %}
           <a href="{% url 'payments:order' order.pk %}">
-            <div>{{ order.course.title }}<small>{{ order.amount|taka }} · {{ order.created_at|date:"d M Y" }}</small></div>
+            <div>{{ order.course.title }}<small>{{ order.amount|taka }}, {{ order.created_at|date:"j M Y" }}</small></div>
             <span class="badge {% if order.status == 'approved' %}badge-success{% elif order.status == 'pending' %}badge-warning{% else %}badge-danger{% endif %}">{{ order.get_status_display }}</span>
           </a>
           {% endfor %}
@@ -72,7 +74,7 @@
         {% else %}<p class="muted" style="margin:0">No payments yet.</p>{% endif %}
       </div>
       <div class="card">
-        <h3 style="display:flex;gap:.5rem;align-items:center">{% icon "trophy" %} Recent quizzes</h3>
+        <h3 class="panel-title">{% icon "trophy" %} Recent quizzes</h3>
         {% if attempts %}
         <div class="mini-list">
           {% for attempt in attempts %}
@@ -82,7 +84,7 @@
           </a>
           {% endfor %}
         </div>
-        {% else %}<p class="muted" style="margin:0">Quizzes appear at the end of each module.</p>{% endif %}
+        {% else %}<p class="muted" style="margin:0">Each module ends with a short quiz.</p>{% endif %}
       </div>
     </aside>
   </div>

@@ -1,0 +1,14 @@
+{% comment %}
+An AND gate that shows when a form is ready. Each input LED lights when its field is valid; the output lights when all are.
+   Use: (include "partials/gate.html" with a_label="Email" a_field="#id_email" a_check="email" b_label="Password" b_field="#id_password" b_check="filled" wait="…" ready="…")
+{% endcomment %}
+<div class="gate" data-a="{{ a_field }}" data-a-check="{{ a_check }}" data-b="{{ b_field }}" data-b-check="{{ b_check }}"{% if b_match %} data-b-match="{{ b_match }}"{% endif %} data-wait="{{ wait }}" data-ready="{{ ready }}">
+  <svg viewBox="0 0 220 70" aria-hidden="true">
+    <g class="in-a"><circle class="in-led" cx="8" cy="22" r="5"/><path class="w" d="M16 22H95"/><text class="t" x="20" y="15">{{ a_label }}</text></g>
+    <g class="in-b"><circle class="in-led" cx="8" cy="50" r="5"/><path class="w" d="M16 50H95"/><text class="t" x="20" y="43">{{ b_label }}</text></g>
+    <path class="body" d="M95 10H118A25 25 0 0 1 118 62H95Z"/>
+    <text class="gt" x="104" y="40">AND</text>
+    <g class="out"><path class="w" d="M143 36H192"/><circle class="out-led" cx="202" cy="36" r="8"/></g>
+  </svg>
+  <p class="gate-text" aria-live="polite">{{ wait }}</p>
+</div>

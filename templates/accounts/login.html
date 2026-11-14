@@ -1,15 +1,16 @@
 {% extends "accounts/_auth_layout.html" %}
 {% block title %}Log in · {{ SITE_NAME }}{% endblock %}
-{% block side_title %}Welcome back. Let's keep learning.{% endblock %}
+{% block side_title %}Pick up where you left off.{% endblock %}
 {% block box %}
 <h1>Log in</h1>
-<p class="sub">Good to see you again 👋</p>
+<p class="sub">Use the email you signed up with.</p>
 <form method="post" class="form-grid" novalidate>{% csrf_token %}
   {% if form.non_field_errors %}<div class="form-error">Email or password is incorrect. Please try again.</div>{% endif %}
   {% include "partials/field.html" with field=form.username %}
   {% include "partials/field.html" with field=form.password %}
   <div style="text-align:right;margin-top:-.5rem"><a class="link" style="font-size:.88rem" href="{% url 'accounts:password_reset' %}">Forgot password?</a></div>
   <input type="hidden" name="next" value="{{ next }}">
+  {% include "partials/gate.html" with a_label="Email" a_field="#id_username" a_check="email" b_label="Password" b_field="#id_password" b_check="filled" wait="Enter your email and password to light the output." ready="Both inputs are high. You're ready to log in." %}
   <button class="btn btn-primary btn-lg btn-block">Log in</button>
 </form>
 <p class="auth-alt">New to {{ SITE_NAME }}? <a href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>

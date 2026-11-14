@@ -5,10 +5,10 @@
 {% block content %}
 <div class="quiz-wrap">
   <nav class="breadcrumb"><a href="{% url 'courses:learn' course.slug %}">{% icon "arrow-left" %} {{ course.title }}</a></nav>
-  <span class="badge badge-violet">{% icon "trophy" %} Module quiz</span>
+  <span class="badge badge-gold">{% icon "trophy" %} Quiz for {{ quiz.module.title }}</span>
   <h1 style="font-size:clamp(1.8rem,4vw,2.4rem);margin-top:.75rem">{{ quiz.title }}</h1>
   {% if quiz.description %}<p class="soft">{{ quiz.description }}</p>{% endif %}
-  <p class="muted">{{ questions|length }} questions · Pass mark {{ quiz.pass_percent }}%{% if best %} · Your best: <strong style="color:var(--text)">{{ best.score }}%</strong>{% endif %}</p>
+  <p class="muted">{{ questions|length }} questions. You need {{ quiz.pass_percent }}% to pass.{% if best %} Your best score so far is <strong style="color:var(--silk)">{{ best.score }}%</strong>.{% endif %}</p>
 
   {% if questions %}
   <div class="card quiz-bar">
@@ -18,8 +18,8 @@
 
   <form method="post" id="quiz-form">{% csrf_token %}
     {% for question in questions %}
-    <div class="card question reveal">
-      <h3><span class="num">{{ forloop.counter }}</span> {{ question.text }}</h3>
+    <div class="card question">
+      <h3><span class="num">Q{{ forloop.counter }}</span> {{ question.text }}</h3>
       <div class="options">
         {% for choice in question.choices.all %}
         <label class="option"><input type="radio" name="q{{ question.pk }}" value="{{ choice.pk }}"> {{ choice.text }}</label>
@@ -30,7 +30,7 @@
     <button class="btn btn-primary btn-lg btn-block">Submit answers</button>
   </form>
   {% else %}
-  <div class="empty"><div class="emoji">📝</div><p class="muted">This quiz has no questions yet.</p></div>
+  <div class="empty">{% icon "trophy" %}<p class="muted">This quiz doesn't have any questions yet.</p></div>
   {% endif %}
 </div>
 {% endblock %}

@@ -8,14 +8,14 @@
   <div class="player-main">
     <div class="player-top">
       <a href="{{ course.get_absolute_url }}">{% icon "arrow-left" %} {{ course.title }}</a>
-      <span class="muted" style="font-size:.88rem">Lesson {{ position }} of {{ total }}</span>
+      <span class="badge">Lesson {{ position }} of {{ total }}</span>
     </div>
 
     <div class="video-frame">
       {% if lesson.embed_url %}
       <iframe src="{{ lesson.embed_url }}" title="{{ lesson.title }}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
       {% else %}
-      <div class="video-empty"><div><div style="font-size:2.5rem">🎬</div><strong>Video coming soon</strong><p class="muted" style="margin:0">This lesson's video hasn't been uploaded yet.</p></div></div>
+      <div class="video-empty"><div>{% icon "play-circle" %}<p style="margin:.4rem 0 0"><strong>No video yet</strong></p><p class="muted" style="margin:0">This lesson's video hasn't been uploaded.</p></div></div>
       {% endif %}
     </div>
 
@@ -44,7 +44,7 @@
     {% if not enrollment and not user.is_staff %}
     <div class="card card-glow" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
       <div><strong>You're watching a free preview.</strong><div class="muted">Enroll to unlock every lesson, quizzes and progress tracking.</div></div>
-      <a href="{{ course.get_absolute_url }}" class="btn btn-primary">See course {% icon "arrow-right" %}</a>
+      <a href="{{ course.get_absolute_url }}" class="btn btn-primary">See the course</a>
     </div>
     {% endif %}
 
@@ -74,11 +74,11 @@
           {{ item.title }}<span class="dur">{{ item.duration_minutes|duration }}</span>
         </a>
         {% else %}
-        <div class="side-lesson" style="opacity:.5"><span class="check">{% icon "lock" %}</span>{{ item.title }}</div>
+        <div class="side-lesson locked"><span class="check">{% icon "lock" %}</span>{{ item.title }}</div>
         {% endif %}
       {% endfor %}
       {% if module.quiz and enrollment %}
-      <a href="{{ module.quiz.get_absolute_url }}" class="side-quiz">{% icon "trophy" %} {{ module.quiz.title }}<span class="badge badge-violet">Quiz</span></a>
+      <a href="{{ module.quiz.get_absolute_url }}" class="side-quiz">{% icon "trophy" %} {{ module.quiz.title }}<span class="badge badge-gold">Quiz</span></a>
       {% endif %}
     </div>
     {% endfor %}

@@ -2,7 +2,7 @@
 {% block title %}Create account · {{ SITE_NAME }}{% endblock %}
 {% block box %}
 <h1>Create your account</h1>
-<p class="sub">It's free and takes less than a minute.</p>
+<p class="sub">Free. You only pay when you buy a course.</p>
 <form method="post" class="form-grid" novalidate>{% csrf_token %}
   <div class="form-row-2">
     {% include "partials/field.html" with field=form.first_name %}
@@ -13,6 +13,7 @@
   {% include "partials/field.html" with field=form.password1 show_help=True %}
   {% include "partials/field.html" with field=form.password2 %}
   <input type="hidden" name="next" value="{{ next }}">
+  {% include "partials/gate.html" with a_label="Email" a_field="#id_email" a_check="email" b_label="Passwords match" b_field="#id_password1" b_check="match" b_match="#id_password2" wait="Add a valid email and two matching passwords (8+ characters)." ready="Both inputs are high. Create your account." %}
   <button class="btn btn-primary btn-lg btn-block">Create account</button>
 </form>
 <p class="auth-alt">Already have an account? <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Log in</a></p>
