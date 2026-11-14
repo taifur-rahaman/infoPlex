@@ -1,0 +1,34 @@
+{% load ui %}
+{# The price + "buy" button. Changes depending on whether the student owns the course. #}
+{% if has_access %}
+  <a href="{% url 'courses:learn' course.slug %}" class="btn btn-primary btn-lg btn-block">{% icon "play" %} {% if enrollment and enrollment.completed_count %}Continue learning{% else %}Start learning{% endif %}</a>
+  {% if enrollment %}
+  <div style="margin-top:1rem">
+    <div class="progress"><span style="width:{{ enrollment.progress_percent }}%"></span></div>
+    <div class="muted" style="margin-top:.4rem;font-size:.85rem">{{ enrollment.progress_percent }}% complete</div>
+  </div>
+  {% endif %}
+{% elif pending_order %}
+  <div class="price">{{ course.price|taka }}</div>
+  <a href="{% url 'payments:order' pending_order.pk %}" class="btn btn-block" style="margin-top:1rem">{% icon "clock" %} Payment under review</a>
+  <p class="muted" style="font-size:.85rem;margin:.75rem 0 0">We're checking your bKash payment. Your course unlocks as soon as it's approved.</p>
+{% elif course.is_free %}
+  <div class="price price-free">Free</div>
+  {% if user.is_authenticated %}
+  <form method="post" action="{% url 'courses:enroll_free' course.slug %}" style="margin-top:1rem">{% csrf_token %}
+    <button class="btn btn-primary btn-lg btn-block">{% icon "zap" %} Enroll for free</button>
+  </form>
+  {% else %}
+  <a href="{% url 'accounts:signup' %}?next={{ request.path|urlencode }}" class="btn btn-primary btn-lg btn-block" style="margin-top:1rem">Sign up to enroll free</a>
+  {% endif %}
+{% else %}
+  <div class="price">{{ course.price|taka }}{% if course.old_price and course.old_price > course.price %}<del>{{ course.old_price|taka }}</del> <span class="badge badge-danger">-{{ course.discount_percent }}%</span>{% endif %}</div>
+  <a href="{% url 'payments:checkout' course.slug %}" class="btn btn-primary btn-lg btn-block" style="margin-top:1rem">{% icon "zap" %} Buy now</a>
+  <p class="muted center" style="font-size:.82rem;margin:.75rem 0 0">Pay securely with <span class="pay-chip">bKash</span></p>
+{% endif %}
+<ul>
+  <li>{% icon "play-circle" %} {{ lesson_count }} video lesson{{ lesson_count|pluralize }}{% if course.total_minutes %} · {{ course.total_minutes|duration }}{% endif %}</li>
+  <li>{% icon "trophy" %} Module quizzes</li>
+  <li>{% icon "rotate" %} Lifetime access</li>
+  <li>{% icon "smartphone" %} Watch on phone or laptop</li>
+</ul>

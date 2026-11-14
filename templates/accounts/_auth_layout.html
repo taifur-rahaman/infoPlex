@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-side">
+    <a href="{% url 'core:home' %}" class="logo" style="margin-bottom:3rem"><span class="logo-mark" style="background:rgba(255,255,255,.2)">I</span>{{ SITE_NAME }}</a>
+    <h2>{% block side_title %}Your learning journey starts here.{% endblock %}</h2>
+    <p>{{ SITE_TAGLINE }}</p>
+    <ul class="auth-points">
+      <li>{% icon "play" %} Step-by-step video lessons</li>
+      <li>{% icon "trophy" %} Quizzes after every module</li>
+      <li>{% icon "smartphone" %} Easy payment with bKash</li>
+      <li>{% icon "rotate" %} Lifetime access to your courses</li>
+    </ul>
+  </div>
+  <div class="auth-main">
+    <div class="auth-box">{% block box %}{% endblock %}</div>
+  </div>
+</div>
+{% endblock %}

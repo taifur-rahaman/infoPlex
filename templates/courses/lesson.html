@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ lesson.title }} · {{ course.title }}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="player-layout">
+  <div class="player-main">
+    <div class="player-top">
+      <a href="{{ course.get_absolute_url }}">{% icon "arrow-left" %} {{ course.title }}</a>
+      <span class="muted" style="font-size:.88rem">Lesson {{ position }} of {{ total }}</span>
+    </div>
+
+    <div class="video-frame">
+      {% if lesson.embed_url %}
+      <iframe src="{{ lesson.embed_url }}" title="{{ lesson.title }}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      {% else %}
+      <div class="video-empty"><div><div style="font-size:2.5rem">🎬</div><strong>Video coming soon</strong><p class="muted" style="margin:0">This lesson's video hasn't been uploaded yet.</p></div></div>
+      {% endif %}
+    </div>
+
+    <div class="player-actions">
+      <div>
+        <span class="muted" style="font-size:.85rem">{{ lesson.module.title }}</span>
+        <h1 style="font-size:1.6rem;margin:0">{{ lesson.title }}</h1>
+      </div>
+      <div class="nav-btns">
+        {% if prev_lesson %}<a href="{{ prev_lesson.get_absolute_url }}" class="btn" aria-label="Previous lesson">{% icon "arrow-left" %}</a>{% endif %}
+        {% if enrollment or user.is_staff %}
+        <form method="post" action="{% url 'courses:toggle_complete' lesson.pk %}">{% csrf_token %}
+          {% if is_done %}
+          <button class="btn btn-success">{% icon "check-circle" %} Completed</button>
+          {% else %}
+          <button class="btn btn-primary">{% icon "check" %} Mark complete{% if next_lesson %} & next{% endif %}</button>
+          {% endif %}
+        </form>
+        {% elif next_lesson %}
+        <a href="{{ next_lesson.get_absolute_url }}" class="btn">Next {% icon "arrow-right" %}</a>
+        {% endif %}
+        {% if next_lesson and is_done %}<a href="{{ next_lesson.get_absolute_url }}" class="btn" aria-label="Next lesson">{% icon "arrow-right" %}</a>{% endif %}
+      </div>
+    </div>
+
+    {% if not enrollment and not user.is_staff %}
+    <div class="card card-glow" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+      <div><strong>You're watching a free preview.</strong><div class="muted">Enroll to unlock every lesson, quizzes and progress tracking.</div></div>
+      <a href="{{ course.get_absolute_url }}" class="btn btn-primary">See course {% icon "arrow-right" %}</a>
+    </div>
+    {% endif %}
+
+    {% if lesson.notes %}
+    <div class="card lesson-notes">
+      <h3>Lesson notes</h3>
+      <div class="prose">{{ lesson.notes|urlize }}</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <aside class="player-side">
+    <div class="side-head">
+      <h3>Course content</h3>
+      {% if enrollment %}
+      <div class="progress"><span style="width:{{ progress }}%"></span></div>
+      <div class="row"><span>{{ done_ids|length }} of {{ total }} done</span><span>{{ progress }}%</span></div>
+      {% endif %}
+    </div>
+    {% for module in modules %}
+    <div class="side-module">
+      <strong>{{ module.title }}</strong>
+      {% for item in module.lessons.all %}
+        {% if enrollment or user.is_staff or item.is_free_preview %}
+        <a href="{{ item.get_absolute_url }}" class="side-lesson {% if item.pk == lesson.pk %}current{% endif %}">
+          <span class="check {% if item.pk in done_ids %}done{% endif %}">{% if item.pk in done_ids %}{% icon "check" %}{% endif %}</span>
+          {{ item.title }}<span class="dur">{{ item.duration_minutes|duration }}</span>
+        </a>
+        {% else %}
+        <div class="side-lesson" style="opacity:.5"><span class="check">{% icon "lock" %}</span>{{ item.title }}</div>
+        {% endif %}
+      {% endfor %}
+      {% if module.quiz and enrollment %}
+      <a href="{{ module.quiz.get_absolute_url }}" class="side-quiz">{% icon "trophy" %} {{ module.quiz.title }}<span class="badge badge-violet">Quiz</span></a>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </aside>
+</div>
+{% endblock %}

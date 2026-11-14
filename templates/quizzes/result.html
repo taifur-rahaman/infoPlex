@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Quiz result · {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="quiz-wrap">
+  <div class="card status-hero" style="margin-bottom:2rem">
+    <div class="score-ring" style="--p:{{ attempt.score }};--ring:{% if attempt.passed %}var(--success){% else %}var(--danger){% endif %}"><span>{{ attempt.score }}%</span></div>
+    <h1 style="font-size:1.9rem">{% if attempt.passed %}Great job, you passed! 🎉{% else %}Not quite. Give it another go 💪{% endif %}</h1>
+    <p class="soft">You got {{ attempt.correct }} of {{ attempt.total }} correct. Pass mark: {{ quiz.pass_percent }}%.</p>
+    <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+      <a href="{% url 'quizzes:take' quiz.pk %}" class="btn">{% icon "rotate" %} Try again</a>
+      <a href="{% url 'courses:learn' course.slug %}" class="btn btn-primary">Back to course {% icon "arrow-right" %}</a>
+    </div>
+  </div>
+
+  <h2 style="font-size:1.4rem">Review your answers</h2>
+  {% for item in review %}
+  <div class="card question">
+    <h3><span class="num">{{ forloop.counter }}</span> {{ item.question.text }}</h3>
+    <div class="options">
+      {% for c in item.choices %}
+      <div class="option {% if c.choice.is_correct %}correct{% elif c.chosen %}wrong{% endif %}">
+        {{ c.choice.text }}
+        {% if c.choice.is_correct %}<span class="tag" style="color:var(--success)">✓ Correct answer</span>{% elif c.chosen %}<span class="tag" style="color:var(--danger)">Your answer</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% if item.question.explanation %}<div class="explain">💡 {{ item.question.explanation }}</div>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

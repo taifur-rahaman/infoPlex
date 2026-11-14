@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block content %}
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="blob blob-1"></div><div class="blob blob-2"></div>
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow reveal"><span class="dot"></span> New courses added regularly</span>
+      <h1 class="reveal reveal-delay-1">Learn it <span class="text-gradient">properly</span>.<br>Build your future.</h1>
+      <p class="hero-lead reveal reveal-delay-2">Clear, step-by-step video courses, from school fundamentals to CSE and EEE. Learn at your own pace, test yourself with quizzes, and pay easily with bKash.</p>
+      <div class="hero-cta reveal reveal-delay-3">
+        <a href="{% url 'courses:catalog' %}" class="btn btn-primary btn-lg">Explore courses {% icon "arrow-right" %}</a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'courses:dashboard' %}" class="btn btn-lg">{% icon "play-circle" %} Continue learning</a>
+        {% else %}
+        <a href="{% url 'accounts:signup' %}" class="btn btn-lg">Create free account</a>
+        {% endif %}
+      </div>
+      <div class="hero-stats reveal reveal-delay-3">
+        <div><strong>{{ stats.courses }}</strong><span>Courses</span></div>
+        <div><strong>{{ stats.lessons }}</strong><span>Video lessons</span></div>
+        <div><strong>∞</strong><span>Lifetime access</span></div>
+      </div>
+    </div>
+
+    <!-- A little animated "preview" of the learning experience -->
+    <div class="hero-visual reveal reveal-delay-2" aria-hidden="true">
+      <div class="mock mock-bkash">{% icon "check-circle" %} Payment approved</div>
+      <div class="mock mock-player">
+        <div class="mock-screen"><span class="mock-play">{% icon "play" %}</span></div>
+        <div class="mock-row"><div><strong>Ohm's Law, explained</strong><div class="muted">Module 2 · Lesson 4</div></div><span class="badge badge-violet">12 min</span></div>
+      </div>
+      <div class="mock mock-progress">
+        <div class="row"><span>Course progress</span><strong>68%</strong></div>
+        <div class="progress"><span style="width:68%"></span></div>
+      </div>
+      <div class="mock mock-quiz">
+        <div class="ring"><span>92%</span></div>
+        <div><strong>Quiz passed!</strong><div class="muted" style="font-size:.82rem">Module 2 · Circuits</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SUBJECT MARQUEE ============ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    {% for i in "12" %}
+    <span>⚡ Electrical Circuits</span><span>💻 Programming</span><span>🔌 Electronics</span><span>📐 Mathematics</span>
+    <span>🧪 Physics</span><span>🌐 Web Development</span><span>🛡️ Cyber Security</span><span>🤖 Microcontrollers</span><span>📊 Data Structures</span>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- ============ CATEGORIES ============ -->
+{% if categories %}
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Browse by subject</span>
+      <h2>What do you want to learn?</h2>
+    </div>
+    <div class="cat-grid">
+      {% for cat in categories %}
+      <a href="{% url 'courses:catalog' %}?category={{ cat.slug }}" class="card card-hover cat-card reveal">
+        <span class="cat-icon">{{ cat.icon }}</span>
+        <div><strong>{{ cat.name }}</strong><span>{{ cat.course_count }} course{{ cat.course_count|pluralize }}</span></div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ============ FEATURED COURSES ============ -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">{% icon "sparkles" %} Popular right now</span>
+      <h2>Featured courses</h2>
+      <p>Hand-picked courses to get you started on the right foot.</p>
+    </div>
+    {% if featured %}
+    <div class="course-grid">
+      {% for course in featured %}{% include "partials/course_card.html" %}{% endfor %}
+    </div>
+    <div class="center" style="margin-top:2.5rem">
+      <a href="{% url 'courses:catalog' %}" class="btn">View all courses {% icon "arrow-right" %}</a>
+    </div>
+    {% else %}
+    <div class="empty"><div class="emoji">🎬</div><h3>Courses are coming soon</h3><p class="muted">We're recording our first lessons right now.</p></div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Simple as 1-2-3</span>
+      <h2>How InfoPlex works</h2>
+    </div>
+    <div class="steps">
+      <div class="card step reveal"><span class="step-num">1</span><h3>Pick a course</h3><p>Watch free preview lessons and see the full curriculum before you decide.</p></div>
+      <div class="card step reveal reveal-delay-1"><span class="step-num">2</span><h3>Pay with bKash</h3><p>Send money to our bKash number and submit your Transaction ID. We unlock your course quickly.</p></div>
+      <div class="card step reveal reveal-delay-2"><span class="step-num">3</span><h3>Learn & level up</h3><p>Watch lessons, track your progress and test yourself with module quizzes.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Why InfoPlex</span>
+      <h2>Built to help you <span class="text-gradient">actually understand</span></h2>
+    </div>
+    <div class="bento">
+      <div class="card card-glow wide reveal"><span class="feature-icon">{% icon "play-circle" %}</span><h3>Step-by-step video lessons</h3><p>Every topic is broken into short, focused videos that build on each other, so nothing feels overwhelming.</p></div>
+      <div class="card reveal reveal-delay-1"><span class="feature-icon">{% icon "rotate" %}</span><h3>Lifetime access</h3><p>Buy once, rewatch any time before exams.</p></div>
+      <div class="card reveal"><span class="feature-icon">{% icon "trophy" %}</span><h3>Module quizzes</h3><p>Check your understanding after each module, with explanations.</p></div>
+      <div class="card reveal reveal-delay-1"><span class="feature-icon">{% icon "target" %}</span><h3>Track your progress</h3><p>See exactly where you are and pick up where you left off.</p></div>
+      <div class="card reveal reveal-delay-2"><span class="feature-icon">{% icon "smartphone" %}</span><h3>Learn on any device</h3><p>Phone, tablet or laptop. Your progress follows you.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="section" id="faq" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Questions?</span>
+      <h2>Frequently asked questions</h2>
+    </div>
+    <div class="faq">
+      <details class="reveal"><summary>How do I pay for a course? {% icon "plus" %}</summary><p>Open the course and press "Buy now". You'll see our bKash number. Send the course price using "Send Money", then enter your bKash number and the Transaction ID (TrxID) from the confirmation SMS. That's it.</p></details>
+      <details class="reveal"><summary>How long until I can start watching? {% icon "plus" %}</summary><p>We check every payment by hand to keep things safe. Your course is usually unlocked within a few hours. You can follow the status on your "My learning" page.</p></details>
+      <details class="reveal"><summary>How long do I have access? {% icon "plus" %}</summary><p>For life. Once a course is unlocked, you can watch it as many times as you like.</p></details>
+      <details class="reveal"><summary>Can I try before I buy? {% icon "plus" %}</summary><p>Yes. Many courses have free preview lessons. Look for the "Preview" label in the curriculum.</p></details>
+      <details class="reveal"><summary>I made a mistake with my payment. What do I do? {% icon "plus" %}</summary><p>Email us at <a class="link" href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a> with your TrxID and we'll sort it out.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="cta-band reveal">
+      <h2>Ready to start learning?</h2>
+      <p>Create your free account in under a minute and watch your first lesson today.</p>
+      <a href="{% if user.is_authenticated %}{% url 'courses:catalog' %}{% else %}{% url 'accounts:signup' %}{% endif %}" class="btn btn-lg">Get started now {% icon "arrow-right" %}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

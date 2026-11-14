@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ course.title }} · {{ SITE_NAME }}{% endblock %}
+{% block description %}{{ course.subtitle }}{% endblock %}
+
+{% block content %}
+<section class="course-hero">
+  <div class="container course-hero-grid">
+    <div>
+      <nav class="breadcrumb"><a href="{% url 'courses:catalog' %}">Courses</a> / {% if course.category %}<a href="{% url 'courses:catalog' %}?category={{ course.category.slug }}">{{ course.category.name }}</a> /{% endif %} <span>{{ course.title }}</span></nav>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem">
+        <span class="badge badge-violet">{{ course.get_level_display }}</span>
+        {% if course.is_featured %}<span class="badge badge-warning">{% icon "sparkles" %} Featured</span>{% endif %}
+        {% if has_access %}<span class="badge badge-success">{% icon "check" %} Enrolled</span>{% endif %}
+      </div>
+      <h1>{{ course.title }}</h1>
+      <p class="lead">{{ course.subtitle }}</p>
+      <div class="course-facts">
+        <span>{% icon "layers" %} {{ modules|length }} module{{ modules|length|pluralize }}</span>
+        <span>{% icon "play-circle" %} {{ lesson_count }} lessons</span>
+        {% if course.total_minutes %}<span>{% icon "clock" %} {{ course.total_minutes|duration }} of video</span>{% endif %}
+        {% if course.instructor_name %}<span>{% icon "user" %} {{ course.instructor_name }}</span>{% endif %}
+      </div>
+    </div>
+
+    <aside class="card buy-card">
+      {% if course.preview_video_id %}
+      <div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/{{ course.preview_video_id }}?rel=0" title="Course trailer" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+      {% else %}
+      {% include "partials/cover.html" %}
+      {% endif %}
+      <div class="buy-body">{% include "courses/_buy_box.html" %}</div>
+    </aside>
+  </div>
+</section>
+
+<div class="container course-main">
+  <div>
+    {% if course.outcome_list %}
+    <section class="reveal">
+      <h2 style="font-size:1.6rem">What you'll learn</h2>
+      <div class="card outcomes"><ul>{% for item in course.outcome_list %}<li>{% icon "check" %} {{ item }}</li>{% endfor %}</ul></div>
+    </section>
+    {% endif %}
+
+    <section class="reveal">
+      <h2 style="font-size:1.6rem">Course curriculum</h2>
+      <p class="muted">{{ modules|length }} modules · {{ lesson_count }} lessons{% if course.total_minutes %} · {{ course.total_minutes|duration }}{% endif %}</p>
+      <div class="curriculum">
+        {% for module in modules %}
+        <details {% if forloop.first %}open{% endif %}>
+          <summary>{% icon "chevron-down" "chev" %} {{ module.title }} <span class="meta">{{ module.lessons.all|length }} lessons</span></summary>
+          {% for lesson in module.lessons.all %}
+            {% if has_access or lesson.is_free_preview %}
+            <a href="{{ lesson.get_absolute_url }}" class="lesson-row">{% icon "play-circle" %} {{ lesson.title }} {% if lesson.is_free_preview and not has_access %}<span class="badge badge-success">Preview</span>{% endif %}<span class="dur">{{ lesson.duration_minutes|duration }}</span></a>
+            {% else %}
+            <div class="lesson-row">{% icon "lock" %} {{ lesson.title }}<span class="dur">{{ lesson.duration_minutes|duration }}</span></div>
+            {% endif %}
+          {% endfor %}
+          {% if module.quiz %}<div class="lesson-row">{% icon "trophy" %} Quiz: {{ module.quiz.title }} <span class="dur">{{ module.quiz.questions.count }} questions</span></div>{% endif %}
+        </details>
+        {% empty %}
+        <div class="empty"><div class="emoji">🎬</div><p class="muted">Lessons are being recorded. Check back soon!</p></div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="reveal">
+      <h2 style="font-size:1.6rem">About this course</h2>
+      <div class="prose">{{ course.description }}</div>
+    </section>
+
+    {% if course.requirement_list %}
+    <section class="reveal">
+      <h2 style="font-size:1.6rem">Before you start</h2>
+      <ul class="soft">{% for item in course.requirement_list %}<li>{{ item }}</li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+
+    {% if course.instructor_name %}
+    <section class="reveal">
+      <h2 style="font-size:1.6rem">Your instructor</h2>
+      <div class="card instructor">
+        <span class="avatar">{{ course.instructor_name|make_list|first }}</span>
+        <div><h3>{{ course.instructor_name }}</h3><p class="soft" style="margin:0">{{ course.instructor_bio|linebreaksbr }}</p></div>
+      </div>
+    </section>
+    {% endif %}
+  </div>
+  <aside></aside>
+</div>
+
+{% if related %}
+<section class="section" style="padding-top:1rem">
+  <div class="container">
+    <h2 style="font-size:1.6rem;margin-bottom:1.5rem">More in {{ course.category.name }}</h2>
+    <div class="course-grid">{% for course in related %}{% include "partials/course_card.html" %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

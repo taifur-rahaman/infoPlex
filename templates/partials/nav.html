@@ -1,0 +1,37 @@
+{% load ui %}
+<header class="nav">
+  <div class="container nav-inner">
+    <a href="{% url 'core:home' %}" class="logo"><span class="logo-mark">I</span>{{ SITE_NAME }}</a>
+
+    <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">{% icon "menu" %}</button>
+
+    <nav class="nav-links" aria-label="Main">
+      {% with name=request.resolver_match.url_name %}
+      <a href="{% url 'courses:catalog' %}" class="{% if name == 'catalog' or name == 'detail' %}active{% endif %}">Courses</a>
+      {% if user.is_authenticated %}<a href="{% url 'courses:dashboard' %}" class="{% if name == 'dashboard' %}active{% endif %}">My learning</a>{% endif %}
+      <a href="{% url 'core:about' %}" class="{% if name == 'about' %}active{% endif %}">About</a>
+      <a href="{% url 'core:home' %}#faq">FAQ</a>
+      {% endwith %}
+    </nav>
+
+    <div class="nav-actions">
+      {% if user.is_authenticated %}
+        <div class="dropdown">
+          <button type="button" aria-label="Account menu" aria-expanded="false"><span class="avatar">{{ user.initials }}</span></button>
+          <div class="dropdown-menu">
+            <div class="dropdown-head"><strong>{{ user.get_full_name|default:user.display_name }}</strong><span>{{ user.email }}</span></div>
+            <a href="{% url 'courses:dashboard' %}">{% icon "grid" %} My learning</a>
+            <a href="{% url 'accounts:profile' %}">{% icon "settings" %} Profile & password</a>
+            {% if user.is_staff %}<a href="{% url 'admin:index' %}">{% icon "shield" %} Admin panel</a>{% endif %}
+            <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+              <button type="submit">{% icon "log-out" %} Log out</button>
+            </form>
+          </div>
+        </div>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" class="btn btn-ghost">Log in</a>
+        <a href="{% url 'accounts:signup' %}" class="btn btn-primary">Get started</a>
+      {% endif %}
+    </div>
+  </div>
+</header>

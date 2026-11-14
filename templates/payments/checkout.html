@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Checkout · {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding:2.5rem 0 1rem">
+  <nav class="breadcrumb"><a href="{{ course.get_absolute_url }}">{% icon "arrow-left" %} Back to course</a></nav>
+  <h1 style="font-size:clamp(1.9rem,4vw,2.6rem)">Complete your purchase</h1>
+</div>
+
+<div class="container checkout-grid">
+  <div class="card">
+    <h2 style="font-size:1.35rem;display:flex;align-items:center;gap:.6rem"><span class="pay-chip" style="font-size:.95rem">bKash</span> Pay with bKash</h2>
+    <ol class="bkash-steps">
+      <li><span>Open your <strong>bKash app</strong> (or dial *247#) and choose <strong>"Send Money"</strong>.</span></li>
+      <li>
+        <div style="flex:1">Send <strong>{{ course.price|taka }}</strong> to this {{ bkash_type|lower }} number:
+          <div class="pay-number"><strong>{{ bkash_number }}</strong><button type="button" class="btn btn-sm" data-copy="{{ bkash_number }}">{% icon "copy" %} Copy</button></div>
+          <span class="muted" style="font-size:.85rem">Reference: your email or name, so we can find your payment quickly.</span>
+        </div>
+      </li>
+      <li><span>You'll get an SMS from bKash with a <strong>Transaction ID (TrxID)</strong>. Enter it below with the number you paid from.</span></li>
+    </ol>
+
+    <form method="post" class="form-grid" novalidate>{% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      <div class="form-row-2">
+        {% include "partials/field.html" with field=form.bkash_number %}
+        {% include "partials/field.html" with field=form.trx_id %}
+      </div>
+      <button class="btn btn-bkash btn-lg btn-block">{% icon "check-circle" %} I've paid, submit for review</button>
+      <p class="muted center" style="font-size:.85rem;margin:0">{% icon "shield" %} We check every payment by hand. Your course unlocks as soon as it's approved.</p>
+    </form>
+  </div>
+
+  <aside class="card" style="padding:0;overflow:hidden">
+    {% include "partials/cover.html" %}
+    <div style="padding:1.5rem">
+      <h3>{{ course.title }}</h3>
+      <p class="muted" style="font-size:.92rem">{{ course.subtitle }}</p>
+      {% if course.old_price and course.old_price > course.price %}
+      <div class="summary-row"><span>Original price</span><del>{{ course.old_price|taka }}</del></div>
+      <div class="summary-row"><span>Discount</span><span style="color:var(--success)">-{{ course.discount_percent }}%</span></div>
+      {% endif %}
+      <div class="summary-row total"><span>Total</span><span>{{ course.price|taka }}</span></div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

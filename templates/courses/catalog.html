@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}All courses · {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">{% icon "book" %} Course library</span>
+    <h1 style="margin-top:1rem">Find your next <span class="text-gradient">course</span></h1>
+    <p>Search, filter and start learning. Every course has a full curriculum you can see before buying.</p>
+  </div>
+</section>
+
+<section class="container">
+  <!-- Filters: a normal HTML form that sends GET parameters, e.g. ?q=circuit&level=beginner -->
+  <form method="get" class="card filters">
+    <div class="search">
+      {% icon "search" %}
+      <input class="input" type="search" name="q" value="{{ filters.q }}" placeholder="Search courses…" aria-label="Search courses">
+    </div>
+    <select class="input" name="category" aria-label="Category">
+      <option value="">All subjects</option>
+      {% for cat in categories %}<option value="{{ cat.slug }}" {% if filters.category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>{% endfor %}
+    </select>
+    <select class="input" name="level" aria-label="Level">
+      <option value="">All levels</option>
+      {% for value, label in levels %}<option value="{{ value }}" {% if filters.level == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <select class="input" name="price" aria-label="Price">
+      <option value="">Any price</option>
+      <option value="free" {% if filters.price == "free" %}selected{% endif %}>Free</option>
+      <option value="paid" {% if filters.price == "paid" %}selected{% endif %}>Paid</option>
+    </select>
+    <select class="input" name="sort" aria-label="Sort">
+      <option value="">Featured</option>
+      <option value="new" {% if filters.sort == "new" %}selected{% endif %}>Newest</option>
+      <option value="price_low" {% if filters.sort == "price_low" %}selected{% endif %}>Price: low to high</option>
+      <option value="price_high" {% if filters.sort == "price_high" %}selected{% endif %}>Price: high to low</option>
+    </select>
+    <button class="btn btn-primary" type="submit">Filter</button>
+  </form>
+
+  <div class="chips">
+    <a href="{% url 'courses:catalog' %}" class="chip {% if not filters.category %}active{% endif %}">All</a>
+    {% for cat in categories %}
+    <a href="?category={{ cat.slug }}" class="chip {% if filters.category == cat.slug %}active{% endif %}">{{ cat.icon }} {{ cat.name }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="results-bar">
+    <span>{{ page.paginator.count }} course{{ page.paginator.count|pluralize }} found</span>
+    {% if filters.q or filters.category or filters.level or filters.price %}<a href="{% url 'courses:catalog' %}" class="link">Clear filters</a>{% endif %}
+  </div>
+
+  {% if page.object_list %}
+  <div class="course-grid">
+    {% for course in page.object_list %}{% include "partials/course_card.html" %}{% endfor %}
+  </div>
+  {% else %}
+  <div class="empty"><div class="emoji">🔍</div><h3>No courses match your search</h3><p class="muted">Try different words or clear the filters.</p></div>
+  {% endif %}
+
+  {% if page.has_other_pages %}
+  <nav class="pagination" aria-label="Pages">
+    {% if page.has_previous %}<a class="btn btn-sm" href="?{{ querystring }}&page={{ page.previous_page_number }}">{% icon "arrow-left" %} Previous</a>{% endif %}
+    <span class="btn btn-sm btn-ghost">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="btn btn-sm" href="?{{ querystring }}&page={{ page.next_page_number }}">Next {% icon "arrow-right" %}</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

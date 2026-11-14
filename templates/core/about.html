@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}About · {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="hero" style="padding-bottom:3rem">
+  <div class="blob blob-1"></div>
+  <div class="container" style="max-width:820px;text-align:center">
+    <span class="eyebrow reveal">Our story</span>
+    <h1 class="reveal reveal-delay-1">Education that <span class="text-gradient">makes sense</span>.</h1>
+    <p class="hero-lead reveal reveal-delay-2" style="margin-inline:auto">{{ SITE_NAME }} started with a simple idea: every student deserves clear explanations, not just memorised answers. We make video courses that take you from the basics to real understanding, one step at a time.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="steps">
+      <div class="card step reveal"><span class="feature-icon">{% icon "target" %}</span><h3>Our mission</h3><p>Make high-quality learning affordable and accessible to every student in Bangladesh.</p></div>
+      <div class="card step reveal reveal-delay-1"><span class="feature-icon">{% icon "book" %}</span><h3>What we teach</h3><p>School fundamentals, CSE and EEE: the subjects that build real careers.</p></div>
+      <div class="card step reveal reveal-delay-2"><span class="feature-icon">{% icon "message" %}</span><h3>Get in touch</h3><p>Questions or ideas? Email us at <a class="link" href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>.</p></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

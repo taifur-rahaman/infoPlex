@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Order #{{ order.pk }} · {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="narrow" style="width:min(640px,100% - 2.5rem)">
+  <div class="card status-hero">
+    {% if order.status == "pending" %}
+      <span class="status-icon status-pending">{% icon "clock" %}</span>
+      <h1 style="font-size:1.9rem">Payment under review</h1>
+      <p class="soft">Thanks! We received your payment details for <strong>{{ order.course.title }}</strong>. We'll verify it with bKash and unlock your course, usually within a few hours.</p>
+    {% elif order.status == "approved" %}
+      <span class="status-icon status-approved">{% icon "check-circle" %}</span>
+      <h1 style="font-size:1.9rem">You're in! 🎉</h1>
+      <p class="soft">Your payment was approved. <strong>{{ order.course.title }}</strong> is unlocked.</p>
+      <a href="{% url 'courses:learn' order.course.slug %}" class="btn btn-primary btn-lg">{% icon "play" %} Start learning</a>
+    {% else %}
+      <span class="status-icon status-rejected">{% icon "x" %}</span>
+      <h1 style="font-size:1.9rem">We couldn't verify this payment</h1>
+      <p class="soft">{{ order.admin_note|default:"Please check your TrxID and try again, or contact us." }}</p>
+      <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+        <a href="{% url 'payments:checkout' order.course.slug %}" class="btn btn-primary">Try again</a>
+        <a href="mailto:{{ CONTACT_EMAIL }}?subject=Order%20%23{{ order.pk }}" class="btn">{% icon "mail" %} Contact us</a>
+      </div>
+    {% endif %}
+
+    <div style="text-align:left;margin-top:2rem">
+      <div class="summary-row"><span>Order</span><span>#{{ order.pk }}</span></div>
+      <div class="summary-row"><span>Course</span><a class="link" href="{{ order.course.get_absolute_url }}">{{ order.course.title }}</a></div>
+      <div class="summary-row"><span>Amount</span><span>{{ order.amount|taka }}</span></div>
+      <div class="summary-row"><span>bKash number</span><span>{{ order.bkash_number }}</span></div>
+      <div class="summary-row"><span>TrxID</span><span>{{ order.trx_id }}</span></div>
+      <div class="summary-row"><span>Submitted</span><span>{{ order.created_at|date:"d M Y, g:i A" }}</span></div>
+    </div>
+  </div>
+  <p class="center" style="margin-top:1.5rem"><a href="{% url 'courses:dashboard' %}" class="link">Go to My learning →</a></p>
+</div>
+{% endblock %}

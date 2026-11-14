@@ -1,0 +1,19 @@
+{% extends "accounts/_auth_layout.html" %}
+{% block title %}Create account · {{ SITE_NAME }}{% endblock %}
+{% block box %}
+<h1>Create your account</h1>
+<p class="sub">It's free and takes less than a minute.</p>
+<form method="post" class="form-grid" novalidate>{% csrf_token %}
+  <div class="form-row-2">
+    {% include "partials/field.html" with field=form.first_name %}
+    {% include "partials/field.html" with field=form.last_name %}
+  </div>
+  {% include "partials/field.html" with field=form.email %}
+  {% include "partials/field.html" with field=form.phone %}
+  {% include "partials/field.html" with field=form.password1 show_help=True %}
+  {% include "partials/field.html" with field=form.password2 %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn btn-primary btn-lg btn-block">Create account</button>
+</form>
+<p class="auth-alt">Already have an account? <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Log in</a></p>
+{% endblock %}
